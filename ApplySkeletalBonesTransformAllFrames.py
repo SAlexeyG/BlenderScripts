@@ -1,4 +1,5 @@
 import bpy
+from bpy_extras import anim_utils
 
 SOURCE_ARMATURE_NAME = "Armature.001"
 DEST_ARMATURE_NAME = "Armature"
@@ -16,12 +17,15 @@ def apply_animation_to_armature():
 
     # Получаем текущий выбранный action
     action = dest_armature.animation_data.action
+    slot = dest_armature.animation_data.action_slot
+
     if not action:
         print("No action found on the destination armature.")
         return
 
     # Получаем все ключевые кадры в action
-    fcurves = action.fcurves
+    channelbag = anim_utils.action_get_channelbag_for_slot(action, slot)
+    fcurves = channelbag.fcurves  # pyright: ignore[reportAttributeAccessIssue]
     frames = set()
     for fcurve in fcurves:
         for keyframe in fcurve.keyframe_points:
@@ -51,9 +55,13 @@ def apply_animation_to_armature():
 
         # Вставляем ключевые кадры для всех костей
         for bone in bones_dest:
-            bone.keyframe_insert(data_path="location")
-            bone.keyframe_insert(data_path="rotation_quaternion")
-            bone.keyframe_insert(data_path="scale")
+            bone.keyframe_insert(
+                data_path="location"  # pyright: ignore[reportCallIssue]
+            )
+            bone.keyframe_insert(
+                data_path="rotation_quaternion"  # pyright: ignore[reportCallIssue]
+            )
+            bone.keyframe_insert(data_path="scale")  # pyright: ignore[reportCallIssue]
 
 
 apply_animation_to_armature()
